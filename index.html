@@ -739,6 +739,8 @@ body:has(.boot-load) .tabs { display: none; }
 .cs-names { margin-top: 6px; line-height: 1.8; }
 .cs-pend { padding: 4px 0; border-top: 1px dashed #E3E8EF; }
 .cs-split { display: flex; }
+.cs-yes { color: #1F6FB2; }
+.cs-no { color: #C0392B; font-weight: bold; }
 .cs-split .bar-fill { flex: none; border-radius: 0; min-width: 0; }
 .cs-table-wrap { overflow-x: auto; margin-top: 6px; }
 .cs-table { width: 100%; border-collapse: collapse; }
@@ -852,7 +854,7 @@ body:has(.boot-load) .tabs { display: none; }
   'use strict';
   if (window.__inKakao) return;  // 카톡 안에서는 사파리·크롬으로 넘기고 멈춘다
   var MAIN = 'https://script.google.com/macros/s/AKfycbzyco2se9LOR2OZ05kgbzJAb00qyVkZPieN0bpNwOquLBlk5pFw_92bLdN-8hr1lp0/exec';
-  var UI_VERSION = 'adc3ed3dd5';
+  var UI_VERSION = '5b6f62d971';
   var GATE = 'https://script.google.com/macros/s/AKfycbyu0OxtAoA_pmqRxqeV77BdY4mg0d-Jc6gVxrI5l3AnTpO1z97xMS9LLwOX0T3C3Ww2xw/exec';
 
   // ── 새 화면이 올라왔으면 스스로 바꿔 끼운다 (홈 화면 앱이 옛 화면을 붙잡고 있지 않게) ──
@@ -2329,6 +2331,7 @@ body:has(.boot-load) .tabs { display: none; }
       if (!el || !r || !r.ok) { if (el) el.querySelector('.chart-desc').textContent = '동의 기록을 읽지 못했습니다.'; return; }
       var all = D.members, done = all.filter(function (m) { return r.done[m.id]; });
       var notYet = all.filter(function (m) { return !r.done[m.id] && m.status === '출석'; });
+      var notYetAway = all.filter(function (m) { return !r.done[m.id] && m.status !== '출석'; });
       var groups = {};
       notYet.forEach(function (m) { var g = m.ageGroup || '연령별 활동단체 없음'; (groups[g] = groups[g] || []).push(m); });
       var keys = Object.keys(groups).sort(function (a, b) { return idxIn(AGE_ORDER, a) - idxIn(AGE_ORDER, b); });
@@ -2337,8 +2340,16 @@ body:has(.boot-load) .tabs { display: none; }
         '<div class="bar-row"><div class="bar-head"><span class="bar-label">낸 분</span><span class="bar-val">' + done.length + '명 / 재적 ' + all.length + '명 (' + pct(done.length, all.length) + '%)</span></div>' +
         '<div class="bar-track"><div class="bar-fill" style="width:' + pct(done.length, all.length) + '%;background:#1F6FB2"></div></div></div>' +
         consentItems(done, r.done) + consentByGroup(r.done) +
-        '<div class="chart-desc">아직 안 낸 출석 교우 ' + notYet.length + '명 — 단체를 누르면 이름이 보입니다</div>' +
+        // 낸 분·안 낸 분 명단 (2026-12-08 Francis님)
+        '<div class="chart-desc" style="margin-top:12px"><b>낸 분 ' + done.length + '명</b> — 최근에 낸 분부터</div>' +
+        (done.length ? '<details class="cs-group" open><summary>낸 분 명단 <b>' + done.length + '명</b></summary>' +
+          done.slice().sort(function (a, b) { return consentDay(r.done[b.id].date) - consentDay(r.done[a.id].date) || byName(a, b); }).map(function (m) {
+            var d = r.done[m.id], yn = function (k, t) { var v = d[k]; return '<span class="' + (v === '예' ? 'cs-yes' : v === '아니오' ? 'cs-no' : 'muted') + '">' + t + ' ' + (v || '—') + '</span>'; };
+            return '<div class="cs-pend">' + esc(m.name) + (m.saint ? ' <span class="muted">' + esc(m.saint) + '</span>' : '') + ' <span class="muted">' + esc(d.date) + '</span><br>' + yn('photo', '사진') + ' · ' + yn('yoram', '요람') + ' · ' + yn('birth', '생년월일') + '</div>';
+          }).join('') + '</details>' : '') +
+        '<div class="chart-desc" style="margin-top:12px"><b>안 낸 분 ' + (all.length - done.length) + '명</b> — 출석 ' + notYet.length + '명 · 비출석 ' + notYetAway.length + '명. 단체를 누르면 이름이 보입니다</div>' +
         keys.map(function (g) { return '<details class="cs-group"><summary>' + esc(g) + ' <b>' + groups[g].length + '명</b></summary><div class="cs-names">' + names(groups[g]) + '</div></details>'; }).join('') +
+        (notYetAway.length ? '<details class="cs-group"><summary>비출석 교우 <b>' + notYetAway.length + '명</b></summary><div class="cs-names">' + names(notYetAway) + '</div></details>' : '') +
         (r.pending.length ? '<div class="chart-desc" style="margin-top:12px"><b>확인 대기 ' + r.pending.length + '건</b> — 교적부에서 한 사람으로 찾지 못해 반영하지 않은 응답</div>' +
           r.pending.map(function (p) { return '<div class="cs-pend">' + esc(p.name) + (p.saint ? ' ' + esc(p.saint) : '') + ' <span class="muted">' + esc(p.date) + ' · ' + esc(p.memo.replace(/^확인 대기:\s*/, '')) + '</span></div>'; }).join('') : '');
     }).withFailureHandler(function () {
@@ -2347,6 +2358,7 @@ body:has(.boot-load) .tabs { display: none; }
     }).apiConsent(TOKEN);
   }
 
+  function consentDay(t) { var p = String(t || '').match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return p ? Number(p[1]) * 10000 + Number(p[2]) * 100 + Number(p[3]) : 0; }
   // 항목별 동의·비동의 (2026-12-08 Francis님): 낸 분 가운데 ① 사진 ② 요람 ③ 생년월일
   var CONSENT_ITEMS = [['photo', '① 사진 (교적부 앱)'], ['yoram', '② 교우 요람에 싣기'], ['birth', '③ 생년월일']];
   function consentItems(done, rec) {
