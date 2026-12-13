@@ -854,7 +854,7 @@ body:has(.boot-load) .tabs { display: none; }
   'use strict';
   if (window.__inKakao) return;  // 카톡 안에서는 사파리·크롬으로 넘기고 멈춘다
   var MAIN = 'https://script.google.com/macros/s/AKfycbzyco2se9LOR2OZ05kgbzJAb00qyVkZPieN0bpNwOquLBlk5pFw_92bLdN-8hr1lp0/exec';
-  var UI_VERSION = '867d268500';
+  var UI_VERSION = 'a7dbfb13a9';
   var GATE = 'https://script.google.com/macros/s/AKfycbyu0OxtAoA_pmqRxqeV77BdY4mg0d-Jc6gVxrI5l3AnTpO1z97xMS9LLwOX0T3C3Ww2xw/exec';
 
   // ── 새 화면이 올라왔으면 스스로 바꿔 끼운다 (홈 화면 앱이 옛 화면을 붙잡고 있지 않게) ──
@@ -1585,7 +1585,9 @@ body:has(.boot-load) .tabs { display: none; }
     // 직책에 단체 이름이 들어 있거나(「라자로회 회장」, 「수지구역 구역장」), 그 단체 고유 직책이면(지휘자·반주자 → 성가대)
     var byTitle = !!groupName && !!m.title &&
       (m.title.indexOf(alias(groupName)) >= 0 || TITLE_GROUP[m.title] === alias(groupName));
-    return byList || byTitle ? 1 : 0;
+    // 2026-12-13 Francis님: 회장(단장·리더)을 총무 등 다른 직책보다 위로 — 2 = 회장급, 1 = 그 밖의 단체 직책
+    if (byList || (byTitle && /회장|단장|대장|리더|구역장/.test(m.title))) return 2;
+    return byTitle ? 1 : 0;
   }
 
   // ── 교우 상세 (§5.3) ──
