@@ -854,7 +854,7 @@ body:has(.boot-load) .tabs { display: none; }
   'use strict';
   if (window.__inKakao) return;  // 카톡 안에서는 사파리·크롬으로 넘기고 멈춘다
   var MAIN = 'https://script.google.com/macros/s/AKfycbzyco2se9LOR2OZ05kgbzJAb00qyVkZPieN0bpNwOquLBlk5pFw_92bLdN-8hr1lp0/exec';
-  var UI_VERSION = 'a7dbfb13a9';
+  var UI_VERSION = 'f708bf02a1';
   var GATE = 'https://script.google.com/macros/s/AKfycbyu0OxtAoA_pmqRxqeV77BdY4mg0d-Jc6gVxrI5l3AnTpO1z97xMS9LLwOX0T3C3Ww2xw/exec';
 
   // ── 새 화면이 올라왔으면 스스로 바꿔 끼운다 (홈 화면 앱이 옛 화면을 붙잡고 있지 않게) ──
@@ -1717,7 +1717,7 @@ body:has(.boot-load) .tabs { display: none; }
       // 신앙 + 신앙관리를 한 칸으로, 관리자만 (2026-11-03 Francis님). 교적·성사 → 관리 순
       html += card('신앙관리', grid(
         kv('교적 등재', yn(m.registered)) + kv('교적번호', m.id) + kv('출신교파', m.origin) + kv('등록일', m.regDate) +
-        kv('세례일', m.baptism) + kv('견진일', m.confirm) + kv('출석 상태', m.status) + (m.sponsorKey ? kv('후견인', '<button class="link-person" data-go="' + m.sponsorKey + '">' + esc(m.sponsor) + ' ›</button>', true) : kv('후견인', m.sponsor || '없음 (확인 필요)'))));
+        kv('세례일', m.baptism) + kv('견진일', m.confirm) + kv('출석 상태', m.status) + (m.sponsors ? kv('후견인', m.sponsors.map(function (x) { return x.key ? '<button class="link-person" data-go="' + x.key + '">' + esc(x.name) + ' ›</button>' : esc(x.name); }).join('<br>'), true) : m.sponsorKey ? kv('후견인', '<button class="link-person" data-go="' + m.sponsorKey + '">' + esc(m.sponsor) + ' ›</button>', true) : kv('후견인', m.sponsor || '없음 (확인 필요)'))));
       // 돌봄 대상 (2026-11-04 Francis님): 직접 고른 값. 비어 있으면 「미입력」 (그때는 등록일·나이로 판단)
       html += card('돌봄 대상', grid(kv('성사 단계', stageOf(m) || (m.newbie && m.newbie !== '예' && m.newbie !== '아니오' ? m.newbie : '없음')) + kv('1년 관리', oneYear(m) ? '예 (등록 ' + m.regDate + ')' : '아니오') + kv('초고령자', m.elderly)));
       // 보유 달란트 (2026-12-06 Francis님: 「달란트 보유」에서 바꿈) (나눔 의사는 아직 받지 않아 「보유」로, 2026-11-03): 관리 옆(컴퓨터)·아래(폰). 관리자(교역자·교회위원)만 (2026-11-03 Francis님)
