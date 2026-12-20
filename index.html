@@ -854,7 +854,7 @@ body:has(.boot-load) .tabs { display: none; }
   'use strict';
   if (window.__inKakao) return;  // 카톡 안에서는 사파리·크롬으로 넘기고 멈춘다
   var MAIN = 'https://script.google.com/macros/s/AKfycbzyco2se9LOR2OZ05kgbzJAb00qyVkZPieN0bpNwOquLBlk5pFw_92bLdN-8hr1lp0/exec';
-  var UI_VERSION = '134bc96bb6';
+  var UI_VERSION = 'c97e08ea18';
   var GATE = 'https://script.google.com/macros/s/AKfycbyu0OxtAoA_pmqRxqeV77BdY4mg0d-Jc6gVxrI5l3AnTpO1z97xMS9LLwOX0T3C3Ww2xw/exec';
 
   // ── 새 화면이 올라왔으면 스스로 바꿔 끼운다 (홈 화면 앱이 옛 화면을 붙잡고 있지 않게) ──
@@ -2045,18 +2045,18 @@ body:has(.boot-load) .tabs { display: none; }
       (names.length ? names.map(groupLine).join('') : '<div class="empty">단체가 없습니다.</div>') + '</div>';
   }
 
-  // 2026-11-13 Francis님: 교회 규정 제19조에 맞춤(에스더 46~59 · 모니카 60~74 · 미리암 75+, 그라티아 만 19~35, 주일학교(학생회) 만 19세 미만)
+  // 2026-11-13 Francis님: 교회 규정 제19조에 맞춤(에스더 46~59 · 모니카 60~74 · 미리암 75+, 그라티아 20~35, 주일학교(학생회) 19세 이하 — 2026-12-20 Francis님: 「만」 뺌, 그라티아 20~35)
   // 연령단체 나이 기준: 단체 화면에만 보이고 교우 카드에는 보이지 않는다 (2026-11-03 Francis님)
   var AGE_DESC = {
     '베로니카회': '36~45세 여성 교우들의 봉사와 친교 모임',
-    '그라티아회': '만 19~35세 청년 교우들의 봉사와 친교 모임',
+    '그라티아회': '20~35세 청년 교우들의 봉사와 친교 모임',
     '에스더회': '46~59세 여성 교우들의 봉사와 친교 모임',
     '모니카회': '60~74세 여성 교우들의 봉사와 친교 모임',
     '미리암회': '75세 이상 여성 교우들의 봉사와 친교 모임',
     '바울로회': '36~50세 남성 교우들의 봉사와 친교 모임',
     '라자로회': '51~65세 남성 교우들의 봉사와 친교 모임',
     '니콜라회': '66세 이상 남성 교우들의 봉사와 친교 모임',
-    '주일학교': '만 19세 미만 어린이·청소년 교우들의 모임',
+    '주일학교': '19세 이하 어린이·청소년 교우들의 모임',
   };
   // 상자에 짧게: 「36~45세」
   function ageShort(name) { var m = (AGE_DESC[name] || '').match(/^((?:만 )?\S+세(?: 이상| 이하| 미만)?)/); return m ? m[1] : ''; }
