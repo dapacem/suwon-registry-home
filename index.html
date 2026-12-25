@@ -2696,7 +2696,7 @@ body:has(.boot-load) .tabs { display: none; }
     // 2026-11-05 Francis님: 단추를 그냥 지나치므로 안내를 붙임
     if (k === 'address') return wrap('<div class="addr-row"><button type="button" class="ef-save addr-btn" data-addr="1">🔍 주소 검색</button>' +
       '<span class="pm-note addr-help">① 이 단추를 눌러 도로명 주소를 찾고 ② 아래 칸에 동·호수를 이어 적으십시오</span></div>' +
-      '<input class="ef-in" data-f="address" value="' + esc(v) + '" placeholder="예: (16890) 경기도 용인시 수지구 성복1로 91, 106동 1104호">', true);
+      '<input class="ef-in" data-f="address" value="' + esc(v) + '" placeholder="예: (00000) ○○시 ○○구 ○○로 00, 000동 000호">', true);
     return wrap('<input class="ef-in" data-f="' + k + '" value="' + esc(v) + '" placeholder="' + esc(ph ? '예: ' + ph : '') + '">', ['address', 'email', 'sponsor'].indexOf(k) >= 0);
   }
 
