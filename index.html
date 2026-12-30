@@ -166,6 +166,10 @@ a { color: inherit; }
 }
 .avatar.noimg { background: #E4E8EE; color: #B4BDC8; align-items: flex-end; }
 .avatar.noimg svg { width: 82%; height: 82%; }
+.avatar.denied { flex-direction: column; align-items: center; justify-content: flex-start; }
+.avatar.denied svg { width: 58%; height: 58%; margin-top: 5%; flex: none; }
+.avatar .deny { font-size: .625rem; line-height: 1; font-weight: 700; color: #5F6B7A; white-space: nowrap; margin-top: .05rem; }
+.avatar.lg .deny { font-size: 1.125rem; margin-top: .1rem; }
 .avatar.is-loading {
   background: linear-gradient(100deg, #DDE6F0 30%, #EEF3F8 50%, #DDE6F0 70%);
   background-size: 300% 100%; animation: shimmer 1.2s ease-in-out infinite;
@@ -440,6 +444,7 @@ textarea.ef-in { resize: vertical; }
   /* 컴퓨터에서는 사진을 더 크게 (2026-11-03 Francis님) */
   .avatar.lg { width: 9.5rem; height: 9.5rem; font-size: 3rem; border-width: 4px; }
   .list .avatar { width: 3.6rem; height: 3.6rem; }
+  .avatar.lg .deny { font-size: 1.6rem; margin-top: .25rem; }
   .avatar.md { width: 3.4rem; height: 3.4rem; }
 }
 </style>
@@ -854,7 +859,7 @@ body:has(.boot-load) .tabs { display: none; }
   'use strict';
   if (window.__inKakao) return;  // 카톡 안에서는 사파리·크롬으로 넘기고 멈춘다
   var MAIN = 'https://script.google.com/macros/s/AKfycbzyco2se9LOR2OZ05kgbzJAb00qyVkZPieN0bpNwOquLBlk5pFw_92bLdN-8hr1lp0/exec';
-  var UI_VERSION = 'ca5bab854c';
+  var UI_VERSION = 'eaf5670edd';
   var GATE = 'https://script.google.com/macros/s/AKfycbyu0OxtAoA_pmqRxqeV77BdY4mg0d-Jc6gVxrI5l3AnTpO1z97xMS9LLwOX0T3C3Ww2xw/exec';
 
   // ── 새 화면이 올라왔으면 스스로 바꿔 끼운다 (홈 화면 앱이 옛 화면을 붙잡고 있지 않게) ──
@@ -1316,8 +1321,10 @@ body:has(.boot-load) .tabs { display: none; }
   var PERSON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="9" r="4.2"/><path d="M3.8 21c.8-4.3 4.1-6.8 8.2-6.8s7.4 2.5 8.2 6.8z"/></svg>';
 
   /** 사진: 없으면 사람 아이콘, 있으면 불러오는 동안 반짝임 표시 (2026-11-02) */
-  function avatar(name, photoId, cls, size) {
+  function avatar(name, photoId, cls, size, denied) {
     size = size || 'sm';
+    // 사진사용 동의 「아니오」: 아이콘에 회색 「비동의」 (2026-12-30 Francis님: 의사표현을 마친 분). 사진이 그냥 없는 분과 구분
+    if (denied) return '<div class="avatar noimg denied ' + (cls || '') + '">' + PERSON + '<span class="deny">비동의</span></div>';
     if (!photoId) return '<div class="avatar noimg ' + (cls || '') + '">' + PERSON + '</div>';
     var have = photos[photoId + '|' + size] || (size === 'lg' && photos[photoId + '|sm']);
     return '<div class="avatar ' + (have ? '' : 'is-loading ') + (cls || '') + '" data-photo="' + esc(photoId) + '" data-size="' + size + '">' +
@@ -1340,7 +1347,7 @@ body:has(.boot-load) .tabs { display: none; }
     });
     var sub = groups.join(' · ');
     return '<button class="row" data-go="' + m.key + '">' +
-      avatar(m.name, m.photoId) +
+      avatar(m.name, m.photoId, '', '', m.photoOk === '아니오') +
       '<div class="row-main">' +
         '<div class="row-top"><div class="row-name">' + esc(m.name) + (m.saint ? '<span class="row-saint">' + esc(m.saint) + '</span>' : '') +
           (m.title ? '<span class="row-title"> · ' + esc(m.title) + '</span>' : '') + '</div>' +
@@ -1646,7 +1653,7 @@ body:has(.boot-load) .tabs { display: none; }
         '</nav>' +
 
       '<header class="detail-hero">' +
-      avatar(m.name, m.photoId, 'lg', 'lg') +
+      avatar(m.name, m.photoId, 'lg', 'lg', m.photoOk === '아니오') +
       '<div><span class="detail-name">' + esc(m.name) + '</span>' + (m.saint ? '<span class="detail-saint">' + esc(m.saint) + '</span>' : '') + '</div>' +
       // 직책이 없어도 같은 자리를 비워 두어, 교우마다 머리 높이가 달라지지 않게 (2026-11-03 Francis님)
       (m.title ? '<span class="title-tag">' + esc(m.title) + '</span>' : '<span class="title-tag blank" aria-hidden="true">&nbsp;</span>') +
@@ -1686,7 +1693,7 @@ body:has(.boot-load) .tabs { display: none; }
     });
     var famHtml = fam.map(function (f) {
       var shownName = f.name || f.text;
-      var inner = avatar(shownName, f.photoId || '', 'md') +
+      var inner = avatar(shownName, f.photoId || '', 'md', '', !!(f.key && byKey[f.key] && byKey[f.key].photoOk === '아니오')) +
         '<div class="row-main"><div class="fam-name">' + esc(shownName) +
         (f.saint ? '<span class="row-saint">' + esc(f.saint) + '</span>' : '') + '</div>' +
         '<div class="fam-rel">' + esc(relLabel(f)) + (f.attending ? '' : ' (' + (f.status === '확인필요' || f.status === '탈적' ? f.status : '비출석') + ')') + '</div></div>';
@@ -2784,7 +2791,7 @@ body:has(.boot-load) .tabs { display: none; }
       var hits = D.members.filter(function (m) { return m.id && m.id !== self && (!t || norm(m.name + m.saint + m.id).indexOf(t) >= 0 || m._cho.indexOf(t) === 0); })
         .sort(byName).slice(0, 60);
       box.innerHTML = hits.map(function (m) {
-        return '<button class="row" data-pickfam="' + esc(famLabel(m)) + '">' + avatar(m.name, m.photoId, 'md') +
+        return '<button class="row" data-pickfam="' + esc(famLabel(m)) + '">' + avatar(m.name, m.photoId, 'md', '', m.photoOk === '아니오') +
           '<div class="row-main"><div class="row-name">' + esc(m.name) + (m.saint ? '<span class="row-saint">' + esc(m.saint) + '</span>' : '') + '</div>' +
           '<div class="row-sub"><span class="txt">' + esc(m.id) + (m.status && m.status !== '출석' ? ' · ' + esc(m.status) : '') + '</span></div></div></button>';
       }).join('') || '<div class="empty">찾는 분이 없습니다.</div>';
