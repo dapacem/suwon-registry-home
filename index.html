@@ -859,7 +859,7 @@ body:has(.boot-load) .tabs { display: none; }
   'use strict';
   if (window.__inKakao) return;  // 카톡 안에서는 사파리·크롬으로 넘기고 멈춘다
   var MAIN = 'https://script.google.com/macros/s/AKfycbzyco2se9LOR2OZ05kgbzJAb00qyVkZPieN0bpNwOquLBlk5pFw_92bLdN-8hr1lp0/exec';
-  var UI_VERSION = '91568e6077';
+  var UI_VERSION = '0bf5a5eb39';
   var GATE = 'https://script.google.com/macros/s/AKfycbyu0OxtAoA_pmqRxqeV77BdY4mg0d-Jc6gVxrI5l3AnTpO1z97xMS9LLwOX0T3C3Ww2xw/exec';
 
   // ── 새 화면이 올라왔으면 스스로 바꿔 끼운다 (홈 화면 앱이 옛 화면을 붙잡고 있지 않게) ──
@@ -1995,7 +1995,7 @@ body:has(.boot-load) .tabs { display: none; }
     var nAge = groupsOf('연령단체'), nSvc = groupsOf('봉사단체').filter(function (n) { return ['사목단', '교회위원'].indexOf(n) < 0; });
     var nSmall = groupsOf('소그룹');
     var nDorm = nAge.filter(isDormant).length;
-    var summary = '봉사단체 ' + nSvc.length + '개 · 소그룹 ' + nSmall.length + '개 · 연령별 활동단체 ' + nAge.length + '개' + (nDorm ? ' (휴면 ' + nDorm + ')' : '');  // 순서 기여·관여도 (2026-11-19)  // 세실대는 뺌 — 「5기」가 다섯 개 기수로 오해됨 (2026-11-13 Francis님)
+    var summary = '연령별 활동단체 ' + nAge.length + '개' + (nDorm ? ' (휴면 ' + nDorm + ')' : '') + ' · 봉사단체 ' + nSvc.length + '개 · 소그룹 ' + nSmall.length + '개';  // 아래 묶음과 같은 순서 (2026-12-31)  // 세실대는 뺌 — 「5기」가 다섯 개 기수로 오해됨 (2026-11-13 Francis님)
     var html = '<header class="hero">' + brand('활동 단체').replace(/<\/div><\/div><\/div>$/, '</div><div class="hero-sum">' + summary.split(' · ').map(function (x) { return esc(x).replace(/ /g, '&nbsp;'); }).join(' · ') + '</div></div></div>') + '</header>';
     var sg = servantGroups();
     var count = function (k) { return sg[k].sections.reduce(function (t, x) { return t + x[1].length; }, 0); };
@@ -2081,10 +2081,10 @@ body:has(.boot-load) .tabs { display: none; }
     var topics = TOPICS.filter(function (t) { return byTopic[t]; })
       .concat(Object.keys(byTopic).filter(function (t) { return TOPICS.indexOf(t) < 0 && t !== '기타'; }))
       .concat(byTopic['기타'] ? ['기타'] : []);
-    // 순서 (2026-11-23 Francis님): (사역 센터 →) 봉사단체 → 소그룹 → 연령단체 → 세실대
-    return [{ kind: '봉사단체', names: service }].concat(
+    // 순서 (2026-12-31 Francis님): (협력사역 센터 →) 연령별 활동단체 → 봉사단체 → 소그룹 → 세실대
+    return cards.concat([{ kind: '봉사단체', names: service }],
       topics.map(function (t) { return { kind: '소그룹 · ' + t, names: byTopic[t] }; }),
-      cards, [{ kind: '세실대', names: groupsOf('세실대') }]);
+      [{ kind: '세실대', names: groupsOf('세실대') }]);
   }
 
   function renderKind(kind) {
